@@ -21,6 +21,7 @@ import type { Trace, Span } from "@/types/trace";
 import dayjs from "dayjs";
 import icons from "@/assets/img/icons";
 import { getServiceColor } from "@/utils/color";
+import { escapeHtml } from "@/utils/flameGraph";
 
 const xScaleWidth = 0.6;
 export default class ListGraph {
@@ -58,7 +59,7 @@ export default class ListGraph {
       .offset([-8, 0])
       .html((d: Recordable) => {
         return `
-          <div class="mb-5">${d.data.label}</div>
+          <div class="mb-5">${escapeHtml(String(d.data.label ?? ""))}</div>
           ${d.data.dur ? '<div class="sm">SelfDuration: ' + d.data.dur + "ms</div>" : ""}
           ${
             d.data.endTime - d.data.startTime
@@ -71,7 +72,7 @@ export default class ListGraph {
       .attr("class", "d3-tip")
       .offset([-8, 0])
       .html((d: any) => {
-        return `<div class="mb-5">${d.data.type}</div>`;
+        return `<div class="mb-5">${escapeHtml(String(d.data.type ?? ""))}</div>`;
       });
     this.svg.call(this.tip);
     this.svg.call(this.prompt);
@@ -252,12 +253,12 @@ export default class ListGraph {
       .attr("x", 35)
       .attr("y", -6)
       .attr("fill", (d: { data: Span }) => (d.data.isError ? `var(--el-color-danger)` : `var(--font-color)`))
-      .html((d: { data: Span }) => {
+      .text((d: { data: Span }) => {
         const { label } = d.data;
         if (d.data.label === "TRACE_ROOT") {
           return "";
         }
-        return (label || "").length > 30 ? `${label?.slice(0, 30)}...` : `${label}`;
+        return (label || "").length > 30 ? `${label?.slice(0, 30)}...` : `${label ?? ""}`;
       });
     nodeEnter
       .append("circle")

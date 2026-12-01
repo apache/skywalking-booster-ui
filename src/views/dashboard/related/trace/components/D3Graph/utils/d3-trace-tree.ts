@@ -21,6 +21,7 @@ import type { Trace, Span } from "@/types/trace";
 import { useAppStoreWithOut } from "@/store/modules/app";
 import { Themes } from "@/constants/data";
 import { getServiceColor } from "@/utils/color";
+import { escapeHtml } from "@/utils/flameGraph";
 
 export default class TraceMap {
   private i = 0;
@@ -67,7 +68,7 @@ export default class TraceMap {
       .offset([-8, 0])
       .html(
         (d: Recordable) => `
-      <div class="mb-5">${d.data.label}</div>
+      <div class="mb-5">${escapeHtml(String(d.data.label ?? ""))}</div>
       ${d.data.dur ? '<div class="sm">SelfDuration: ' + d.data.dur + "ms</div>" : ""}
       ${
         d.data.endTime - d.data.startTime
